@@ -29,10 +29,18 @@ def validate_text(text: str) -> str:
         )
     if not text.strip():
         raise ValueError("entry must not be only white space")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line")
     if len(text.split()) > MAX_WORDS:
         raise ValueError(f"entry must be {MAX_WORDS} words or fewer")
     if not text.endswith("stars."):
         raise ValueError("entry must close with a star rating")
+    rating = text.rsplit(",", 1)[-1].strip().removesuffix(" stars.")
+    numerator, _, denominator = rating.partition("/")
+    if not (numerator.isdigit() and denominator.isdigit()):
+        raise ValueError("star rating must look like 2/5")
+    if not 0 <= int(numerator) <= int(denominator) or int(denominator) == 0:
+        raise ValueError("star rating must be within its scale")
     return text
 
 
